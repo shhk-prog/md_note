@@ -1,0 +1,10 @@
+{
+  "items": [
+    {"type": "file", "path": "Home.md", "title": "Home"},
+    {"type": "file", "path": "_bases/タスク.base", "title": "タスク"},
+    {"type": "file", "path": "_bases/研究ノート.base", "title": "研究ノート"},
+    {"type": "file", "path": "_bases/実験ログ.base", "title": "実験ログ"},
+    {"type": "file", "path": "_bases/文献.base", "title": "文献"},
+    {"type": "file", "path": "_bases/日記.base", "title": "日記"}
+  ]
+}

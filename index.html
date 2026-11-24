@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'" />
+  <title>MDNote</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="titlebar">
+    <button id="sidebar-toggle" title="サイドバー (⌘\)">☰</button>
+    <nav id="tabs"></nav>
+    <button id="mode-toggle" title="閲覧モード切り替え (⌘E)">閲覧</button>
+  </header>
+  <div id="body">
+    <aside id="sidebar"></aside>
+    <div id="sidebar-resizer"></div>
+    <main id="workspace">
+      <div id="banner" hidden></div>
+      <section id="page-head" hidden>
+        <div id="page-path"></div>
+        <input id="page-title" spellcheck="false" placeholder="無題" />
+        <div id="props"></div>
+      </section>
+      <div id="pane">
+        <div id="editor"></div>
+        <article id="preview" class="markdown-body"></article>
+        <div id="dbview"></div>
+        <div id="welcome" hidden></div>
+        <nav id="outline" hidden aria-label="目次"></nav>
+      </div>
+    </main>
+  </div>
+  <footer id="statusbar">
+    <span id="vault-name"></span>
+    <span id="stats"></span>
+    <span id="save-state"></span>
+  </footer>
+  <div id="toast" hidden></div>
+  <script src="dist/renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+filters:
+  and:
+    - 'type == "project"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+properties:
+  status:
+    displayName: 状態
+  start:
+    displayName: 開始
+  end:
+    displayName: 終了予定
+views:
+  - type: kanban
+    name: ボード
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - active
+      - paused
+      - done
+      - null
+  - type: table
+    name: 一覧
+    order:
+      - file.name
+      - status
+      - start
+      - end
+      - file.backlinks

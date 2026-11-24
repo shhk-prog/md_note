@@ -1,0 +1,23 @@
+# 依存パッケージとビルド結果
+node_modules/
+dist/
+release/
+# Python
+__pycache__/
+*.pyc
+# macOS
+.DS_Store
+._*
+# ログ・一時ファイル
+*.log
+*.tgz
+*.bak-*
+# 自分の保管庫やエクスポートを誤って入れないように
+/ResearchVault/
+/MDNote-update-*/
+*.zip
+conversations*.json
+# 秘密情報
+.env
+*.pem
+id_*

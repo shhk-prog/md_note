@@ -1,0 +1,31 @@
+{
+  "folder": "90_NotionImport/タスク",
+  "set": { "type": "task" },
+  "set_if_missing": { "status": "todo", "priority": "mid" },
+  "rename_keys": {
+    "ステータス": "status",
+    "Status": "status",
+    "期限": "due",
+    "締切": "due",
+    "優先度": "priority",
+    "プロジェクト": "project",
+    "タグ": "tags"
+  },
+  "map_values": {
+    "status": {
+      "未着手": "todo",
+      "Not started": "todo",
+      "進行中": "doing",
+      "In progress": "doing",
+      "保留": "waiting",
+      "完了": "done",
+      "Done": "done"
+    },
+    "priority": {
+      "高": "high",
+      "中": "mid",
+      "低": "low"
+    }
+  },
+  "move_to": "20_Tasks"
+}

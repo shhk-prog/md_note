@@ -1,0 +1,63 @@
+filters:
+  and:
+    - 'type == "ai-summary"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+properties:
+  tool:
+    displayName: ツール
+  date:
+    displayName: 日付
+  repo:
+    displayName: リポジトリ
+  host:
+    displayName: 場所
+  turns:
+    displayName: 往復
+  files_changed:
+    displayName: 変更ファイル
+  project:
+    displayName: プロジェクト
+  full:
+    displayName: 全記録
+views:
+  - type: table
+    name: 新しい順
+    order:
+      - date
+      - file.name
+      - tool
+      - repo
+      - turns
+      - files_changed
+      - project
+      - full
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: リポジトリ別
+    groupBy:
+      property: note.repo
+      direction: ASC
+    order:
+      - date
+      - file.name
+      - turns
+      - files_changed
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: ツール別
+    groupBy:
+      property: note.tool
+      direction: ASC
+    order:
+      - date
+      - file.name
+      - repo
+    sort:
+      - property: date
+        direction: DESC

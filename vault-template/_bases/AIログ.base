@@ -1,0 +1,48 @@
+filters:
+  and:
+    - 'type == "ai-log"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+properties:
+  tool:
+    displayName: ツール
+  date:
+    displayName: 日付
+  project:
+    displayName: プロジェクト
+  model:
+    displayName: モデル
+views:
+  - type: table
+    name: 新しい順
+    order:
+      - date
+      - file.name
+      - tool
+      - project
+      - tags
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: ツール別
+    groupBy:
+      property: note.tool
+      direction: ASC
+    order:
+      - date
+      - file.name
+      - project
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: プロジェクト別
+    groupBy:
+      property: note.project
+      direction: ASC
+    order:
+      - date
+      - file.name
+      - tool

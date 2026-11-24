@@ -1,0 +1,44 @@
+filters:
+  and:
+    - 'type == "experiment"'
+    - 'source == "mdlog" || source == "mcp"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+properties:
+  status:
+    displayName: 状態
+  date:
+    displayName: 実施日
+  project:
+    displayName: プロジェクト
+  git_commit:
+    displayName: コミット
+  duration:
+    displayName: 所要時間
+  exit_code:
+    displayName: 終了コード
+views:
+  - type: table
+    name: 新しい順
+    order:
+      - date
+      - file.name
+      - status
+      - project
+      - git_commit
+      - duration
+      - exit_code
+    sort:
+      - property: date
+        direction: DESC
+  - type: kanban
+    name: 進行状況
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - running
+      - done
+      - failed
+      - null

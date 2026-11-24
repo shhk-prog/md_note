@@ -1,0 +1,64 @@
+{
+  "name": "mdnote",
+  "productName": "MDNote",
+  "version": "0.8.3",
+  "description": "Obsidian 互換の保管庫を Notion 風に扱える Markdown ノートアプリ（データベース表示・自動保存・リンク）",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/renderer.js --bundle --format=iife --minify --outfile=dist/renderer.js",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --mac dir",
+    "install-app": "npm run dist && node scripts/install-app.js",
+    "test": "node test/run.mjs && node test/main-smoke.cjs && node test/mcp-test.mjs && bash test/mdlog_test.sh && bash test/ailog_test.sh && bash test/digest_test.sh && node test/obsidian-plugin-test.cjs"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.0",
+    "@codemirror/commands": "^6.7.0",
+    "@codemirror/lang-markdown": "^6.3.0",
+    "@codemirror/language": "^6.10.0",
+    "@codemirror/language-data": "^6.5.0",
+    "@codemirror/search": "^6.5.0",
+    "@codemirror/state": "^6.4.0",
+    "@codemirror/view": "^6.34.0",
+    "@lezer/highlight": "^1.2.0",
+    "marked": "^15.0.0"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.0"
+  },
+  "build": {
+    "appId": "local.mdnote.app",
+    "productName": "MDNote",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "style.css",
+      "lib/**/*",
+      "docs/**/*",
+      "dist/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": "dir",
+      "category": "public.app-category.productivity",
+      "identity": null
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "md",
+          "markdown"
+        ],
+        "name": "Markdown Document",
+        "role": "Editor"
+      }
+    ]
+  }
+}

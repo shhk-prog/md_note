@@ -1,0 +1,92 @@
+filters:
+  and:
+    - 'type == "task"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+formulas:
+  期限切れ: 'if(due && status != "done", due < today(), false)'
+properties:
+  status:
+    displayName: 状態
+  priority:
+    displayName: 優先度
+  due:
+    displayName: 期限
+  scheduled:
+    displayName: 予定日
+  project:
+    displayName: プロジェクト
+  formula.期限切れ:
+    displayName: 期限切れ
+views:
+  - type: kanban
+    name: ボード
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - todo
+      - doing
+      - waiting
+      - done
+      - null
+    order:
+      - file.name
+      - priority
+      - due
+      - project
+  - type: table
+    name: 今日やる
+    filters:
+      and:
+        - 'status != "done"'
+        - or:
+            - 'due <= today()'
+            - 'scheduled <= today()'
+            - 'status == "doing"'
+    order:
+      - file.name
+      - status
+      - priority
+      - due
+      - formula.期限切れ
+    sort:
+      - property: due
+        direction: ASC
+  - type: table
+    name: 未完了（期限順）
+    filters:
+      and:
+        - 'status != "done"'
+    order:
+      - file.name
+      - status
+      - priority
+      - due
+      - project
+    sort:
+      - property: due
+        direction: ASC
+  - type: table
+    name: プロジェクト別
+    filters:
+      and:
+        - file.hasLink(this.file)
+    order:
+      - file.name
+      - status
+      - due
+    groupBy:
+      property: note.status
+      direction: ASC
+  - type: table
+    name: 今週完了
+    filters:
+      and:
+        - 'status == "done"'
+        - 'file.mtime >= today() - "7 days"'
+    order:
+      - file.name
+      - project
+      - file.mtime

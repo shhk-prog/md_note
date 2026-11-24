@@ -1,0 +1,33 @@
+filters:
+  and:
+    - 'type == "weekly-report"'
+properties:
+  project:
+    displayName: 研究テーマ
+  since:
+    displayName: から
+  until:
+    displayName: まで
+  sources:
+    displayName: 記録の数
+views:
+  - type: table
+    name: 新しい順
+    order:
+      - until
+      - file.name
+      - project
+      - since
+      - sources
+    sort:
+      - property: until
+        direction: DESC
+  - type: table
+    name: テーマ別
+    groupBy:
+      property: note.project
+      direction: ASC
+    order:
+      - until
+      - file.name
+      - sources

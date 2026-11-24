@@ -1,0 +1,45 @@
+filters:
+  and:
+    - 'type == "paper"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+properties:
+  status:
+    displayName: 読書状態
+  authors:
+    displayName: 著者
+  year:
+    displayName: 年
+  venue:
+    displayName: 掲載先
+  rating:
+    displayName: 評価
+views:
+  - type: kanban
+    name: 読書ボード
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - to-read
+      - reading
+      - read
+      - null
+    order:
+      - file.name
+      - year
+      - authors
+  - type: table
+    name: 一覧
+    order:
+      - file.name
+      - authors
+      - year
+      - venue
+      - status
+      - rating
+      - project
+    sort:
+      - property: year
+        direction: DESC

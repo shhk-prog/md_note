@@ -1,0 +1,46 @@
+filters:
+  and:
+    - 'type == "research"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+properties:
+  status:
+    displayName: 状態
+  theme:
+    displayName: テーマ
+  project:
+    displayName: プロジェクト
+  updated:
+    displayName: 更新日
+views:
+  - type: table
+    name: テーマ別
+    groupBy:
+      property: note.theme
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - project
+      - updated
+      - file.backlinks
+    sort:
+      - property: updated
+        direction: DESC
+  - type: cards
+    name: カード
+    order:
+      - file.name
+      - theme
+      - status
+  - type: kanban
+    name: 状態ボード
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - idea
+      - active
+      - archived
+      - null

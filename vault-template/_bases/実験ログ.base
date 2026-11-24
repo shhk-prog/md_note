@@ -1,0 +1,49 @@
+filters:
+  and:
+    - 'type == "experiment"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+properties:
+  status:
+    displayName: 状態
+  date:
+    displayName: 実施日
+  project:
+    displayName: プロジェクト
+  hypothesis:
+    displayName: 仮説
+  data_path:
+    displayName: データの場所
+views:
+  - type: table
+    name: 新しい順
+    order:
+      - date
+      - file.name
+      - status
+      - project
+      - hypothesis
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: プロジェクト別
+    groupBy:
+      property: note.project
+      direction: ASC
+    order:
+      - date
+      - file.name
+      - status
+  - type: kanban
+    name: 進行状況
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - planned
+      - running
+      - done
+      - failed
+      - null

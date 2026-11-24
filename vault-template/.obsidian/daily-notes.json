@@ -1,0 +1,6 @@
+{
+  "folder": "30_Daily",
+  "format": "YYYY-MM-DD",
+  "template": "_templates/日記",
+  "autorun": false
+}

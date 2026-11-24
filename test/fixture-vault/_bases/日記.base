@@ -1,0 +1,24 @@
+filters:
+  and:
+    - 'type == "daily"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+properties:
+  date:
+    displayName: 日付
+views:
+  - type: table
+    name: 最近の日記
+    limit: 60
+    order:
+      - date
+      - file.name
+      - tags
+    sort:
+      - property: date
+        direction: DESC
+  - type: cards
+    name: カード
+    order:
+      - date

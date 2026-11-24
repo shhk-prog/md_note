@@ -1,0 +1,12 @@
+// Syncthing の同期除外設定（この保管庫のルートに置く）
+// 画面の配置は端末ごとに違うので同期しない
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+// macOS / Android の不要ファイル
+(?d).DS_Store
+(?d)._*
+(?d).thumbnails
+// Obsidian のゴミ箱と Git（使う場合）
+.trash
+.git

@@ -1,0 +1,52 @@
+filters:
+  and:
+    - or:
+        - 'type == "research-log"'
+        - 'type == "experiment"'
+        - 'type == "ai-summary"'
+    - not:
+        - file.inFolder("_templates")
+        - file.inFolder("_tools")
+properties:
+  project:
+    displayName: 研究テーマ
+  date:
+    displayName: 日付
+  experiment:
+    displayName: 実験
+  type:
+    displayName: 種類
+views:
+  - type: table
+    name: テーマ別
+    groupBy:
+      property: note.project
+      direction: ASC
+    order:
+      - date
+      - file.name
+      - experiment
+      - type
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: 新しい順
+    order:
+      - date
+      - file.name
+      - project
+      - experiment
+      - type
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: 未分類
+    filters:
+      and:
+        - project.isEmpty()
+    order:
+      - date
+      - file.name
+      - type
