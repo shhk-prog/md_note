@@ -48,3 +48,122 @@
 .rvt-toc-item.active { color: var(--interactive-accent); font-weight: 600; }
 .is-mobile .rvt-toc { top: 12px; right: 4px; }
 .is-mobile .rvt-toc-list { max-width: 75vw; }
+
+/* 文字を選ぶと出る書式バー */
+.rvt-sel-toolbar { position: fixed; z-index: var(--layer-menu, 65); display: flex; align-items: center; gap: 2px; padding: 4px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 8px; box-shadow: var(--shadow-s); user-select: none; }
+.rvt-sel-btn { all: unset; box-sizing: border-box; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: var(--text-normal); cursor: pointer; }
+.rvt-sel-btn:hover { background: var(--background-modifier-hover); }
+.rvt-sel-wide { font-size: 13px; color: var(--text-muted); }
+.rvt-sel-sep { width: 1px; height: 18px; margin: 0 3px; background: var(--background-modifier-border); }
+.rvt-b { font-weight: 700; }
+.rvt-i { font-style: italic; font-family: serif; }
+.rvt-u { text-decoration: underline; }
+.rvt-s { text-decoration: line-through; }
+.rvt-hl { color: var(--text-highlight-bg, #ffd400); }
+.rvt-sel-color { text-decoration: underline; text-decoration-color: var(--color-red); text-underline-offset: 3px; }
+.rvt-sel-pop { position: absolute; top: calc(100% + 6px); min-width: 180px; padding: 6px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 8px; box-shadow: var(--shadow-s); display: flex; flex-direction: column; gap: 2px; }
+.rvt-sel-pop-title { font-size: 11px; color: var(--text-muted); padding: 4px 4px 2px; }
+.rvt-sel-swatches { display: grid; grid-template-columns: repeat(9, 26px); gap: 3px; }
+.rvt-sel-item { all: unset; box-sizing: border-box; padding: 4px 8px; border-radius: 5px; cursor: pointer; color: var(--text-normal); font-size: 13px; }
+.rvt-sel-swatches .rvt-sel-item { padding: 0; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
+.rvt-sel-item:hover { background: var(--background-modifier-hover); }
+.rvt-sw { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid var(--background-modifier-border); font-weight: 600; }
+
+/* 段組み（Notion の列）：> [!columns] の中の > [!col] を横 1 行に並べる。狭い画面では縦に積む */
+.callout[data-callout="columns"] { background: transparent; border: none; padding: 0; margin: 1em 0; mix-blend-mode: normal; }
+.callout[data-callout="columns"] > .callout-title { display: none; }
+.callout[data-callout="columns"] > .callout-content { display: flex; flex-wrap: nowrap; gap: 0 28px; align-items: flex-start; padding: 0; }
+.callout[data-callout="columns"] > .callout-content > p:empty { display: none; }
+.callout[data-callout="col"] { flex: 1 1 0; min-width: 0; background: transparent; border: none; padding: 0; margin: 0; }
+.callout[data-callout="col"] > .callout-title { display: none; }
+.callout[data-callout="col"] > .callout-content { padding: 0; }
+.callout[data-callout="col"] > .callout-content > :first-child { margin-top: 0; }
+@media (max-width: 760px) {
+  .callout[data-callout="columns"] > .callout-content { flex-wrap: wrap; }
+  .callout[data-callout="col"] { flex: 1 1 100%; }
+}
+
+/* 段組みのあるページは横幅いっぱい（cssclasses: rvt-wide） */
+.rvt-wide { --file-line-width: 100%; }
+.markdown-source-view.mod-cm6.is-readable-line-width.rvt-wide .cm-sizer,
+.markdown-preview-view.is-readable-line-width.rvt-wide .markdown-preview-sizer { max-width: 100%; }
+
+/* 曜日の段組み（cssclasses: rvt-planner）：見出しの下の文を Notion の予定表のような色の帯に（月=黄 火=ピンク 水=青 木=水色 金=紫 …。[!col|色] があればその色） */
+.rvt-planner .callout[data-callout="col"] > .callout-content > p {
+  padding: 3px 8px; margin: 6px 0; border-radius: 6px; background: var(--rvt-day, rgba(var(--mono-rgb-100), 0.08)); line-height: 1.5;
+}
+.rvt-planner .callout[data-callout="col"]:nth-of-type(7n+1) { --rvt-day: rgba(var(--color-yellow-rgb), 0.28); }
+.rvt-planner .callout[data-callout="col"]:nth-of-type(7n+2) { --rvt-day: rgba(var(--color-pink-rgb), 0.25); }
+.rvt-planner .callout[data-callout="col"]:nth-of-type(7n+3) { --rvt-day: rgba(var(--color-blue-rgb), 0.25); }
+.rvt-planner .callout[data-callout="col"]:nth-of-type(7n+4) { --rvt-day: rgba(var(--color-cyan-rgb), 0.25); }
+.rvt-planner .callout[data-callout="col"]:nth-of-type(7n+5) { --rvt-day: rgba(var(--color-purple-rgb), 0.25); }
+.rvt-planner .callout[data-callout="col"]:nth-of-type(7n+6) { --rvt-day: rgba(var(--color-orange-rgb), 0.25); }
+.rvt-planner .callout[data-callout="col"]:nth-of-type(7n+7) { --rvt-day: rgba(var(--color-pink-rgb), 0.25); }
+.rvt-planner .callout[data-callout="col"] li.task-list-item { margin: 2px 0; }
+
+/* フォルダのページ：開いているときはフォルダ名を選択中の色に */
+.nav-folder-title.rvt-fn-active { background-color: var(--nav-item-background-active); color: var(--nav-item-color-active); }
+
+/* Notion から取り込んだ段組みページ：列の中の引用（CATEGORY・DIARY などの見出し）を Notion のような色の帯に */
+.rvt-wide .callout[data-callout="col"] blockquote {
+  margin: 0.6em 0; padding: 6px 12px; border-left: 4px solid var(--text-normal); border-radius: 0;
+  background: rgba(var(--color-pink-rgb), 0.16); font-weight: 700; letter-spacing: 0.12em;
+}
+.rvt-wide .callout[data-callout="col"] hr { margin: 0.5em 0; border-color: var(--background-modifier-border); }
+.rvt-wide .callout[data-callout="col"] > .callout-content > ul { padding-left: 0.2em; }
+
+/* カレンダー（```rvt-calendar） */
+.rvt-cal { border: 1px solid var(--background-modifier-border); border-radius: 8px; overflow: hidden; font-size: 13px; margin: 6px 0; }
+.rvt-cal-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; flex-wrap: wrap; }
+.rvt-cal-title { font-weight: 700; letter-spacing: 0.15em; }
+.rvt-cal-month { color: var(--text-muted); margin-left: 6px; }
+.rvt-cal-spacer { flex: 1; }
+.rvt-cal-btn { font-size: 12px; padding: 2px 10px; height: auto; }
+.rvt-cal-dow, .rvt-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.rvt-cal-dow > div { text-align: center; color: var(--text-muted); font-size: 11px; padding: 4px 0; border-top: 1px solid var(--background-modifier-border); }
+.rvt-cal-cell { min-height: 84px; padding: 4px 5px; border-top: 1px solid var(--background-modifier-border); border-left: 1px solid var(--background-modifier-border); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rvt-cal-cell:nth-child(7n+1) { border-left: none; }
+.rvt-cal-cell.is-other { background: var(--background-secondary); color: var(--text-faint); }
+.rvt-cal-day { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.rvt-cal-num { font-size: 12px; min-width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 11px; }
+.rvt-cal-cell.is-today .rvt-cal-num { background: var(--color-red); color: #fff; font-weight: 700; }
+.rvt-cal-plus { all: unset; cursor: pointer; opacity: 0; color: var(--text-muted); padding: 0 4px; border-radius: 4px; }
+.rvt-cal-cell:hover .rvt-cal-plus { opacity: 1; }
+.rvt-cal-plus:hover { background: var(--background-modifier-hover); }
+.rvt-cal-item { display: block; font-size: 12px; padding: 1px 6px; border-radius: 4px; background: var(--background-modifier-hover); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+.rvt-cal-more { font-size: 11px; color: var(--text-muted); padding-left: 4px; }
+.rvt-cal-nodate { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--background-modifier-border); }
+.rvt-cal-empty { padding: 8px 10px; color: var(--text-muted); }
+@media (max-width: 760px) { .rvt-cal-cell { min-height: 56px; } .rvt-cal-item { font-size: 10px; padding: 0 3px; } }
+
+/* 新規ボタン（```rvt-button） */
+.rvt-db-button { margin: 4px 0; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); cursor: pointer; font-size: 14px; }
+.rvt-db-button:hover { background: var(--background-modifier-hover); }
+
+/* 列の色（> > [!col|yellow] など。Notion の書き出しから取り込んだ予定表の色） */
+.callout[data-callout="col"][data-callout-metadata] > .callout-content > p { padding: 3px 8px; margin: 6px 0; border-radius: 6px; background: var(--rvt-day); line-height: 1.5; }
+.callout[data-callout="col"][data-callout-metadata~="yellow"] { --rvt-day: rgba(var(--color-yellow-rgb), 0.28); }
+.callout[data-callout="col"][data-callout-metadata~="pink"] { --rvt-day: rgba(var(--color-pink-rgb), 0.25); }
+.callout[data-callout="col"][data-callout-metadata~="blue"] { --rvt-day: rgba(var(--color-blue-rgb), 0.25); }
+.callout[data-callout="col"][data-callout-metadata~="teal"] { --rvt-day: rgba(var(--color-cyan-rgb), 0.25); }
+.callout[data-callout="col"][data-callout-metadata~="green"] { --rvt-day: rgba(var(--color-green-rgb), 0.25); }
+.callout[data-callout="col"][data-callout-metadata~="purple"] { --rvt-day: rgba(var(--color-purple-rgb), 0.25); }
+.callout[data-callout="col"][data-callout-metadata~="red"] { --rvt-day: rgba(var(--color-red-rgb), 0.25); }
+.callout[data-callout="col"][data-callout-metadata~="orange"],
+.callout[data-callout="col"][data-callout-metadata~="brown"] { --rvt-day: rgba(var(--color-orange-rgb), 0.25); }
+.callout[data-callout="col"][data-callout-metadata~="gray"] { --rvt-day: rgba(var(--mono-rgb-100), 0.08); }
+
+/* 予定表の曜日の列（5 列以上の段組み、または [!col|色] の列）：見出しのすぐ下に色の帯（Notion のように。場所などの文があればその文が帯に、なければ空の帯） */
+.rvt-planner .callout[data-callout="col"] > .callout-content > p,
+.callout[data-callout="col"][data-callout-metadata] > .callout-content > p { background: none; padding: 0; margin: 4px 0; }
+.rvt-planner .callout[data-callout="columns"]:has(> .callout-content > .callout:nth-of-type(5)) > .callout-content > .callout[data-callout="col"] > .callout-content > :is(h1, h2, h3, h4, h5, h6) ~ p:not(:is(ul, ol, blockquote, pre, table, hr) ~ p),
+.callout[data-callout="col"][data-callout-metadata] > .callout-content > :is(h1, h2, h3, h4, h5, h6) ~ p:not(:is(ul, ol, blockquote, pre, table, hr) ~ p) {
+  background: var(--rvt-day); padding: 4px 8px; margin: 0; border-radius: 0; min-height: 2.4em; display: flex; align-items: center;
+}
+.rvt-planner .callout[data-callout="columns"]:has(> .callout-content > .callout:nth-of-type(5)) > .callout-content > .callout[data-callout="col"] > .callout-content > :is(h1, h2, h3, h4, h5, h6):not(:has(+ p))::after,
+.callout[data-callout="col"][data-callout-metadata] > .callout-content > :is(h1, h2, h3, h4, h5, h6):not(:has(+ p))::after {
+  content: ''; display: block; height: 2.4em; margin-top: 8px; background: var(--rvt-day);
+}
+.rvt-planner .callout[data-callout="col"] > .callout-content > :is(h1, h2, h3, h4, h5, h6) { margin-bottom: 8px; }
+.rvt-planner .callout[data-callout="col"] > .callout-content > :is(h1, h2, h3, h4, h5, h6) + p { margin-top: 0; }
+.rvt-planner .callout[data-callout="col"] > .callout-content > :is(ul, ol) { margin-top: 8px; }

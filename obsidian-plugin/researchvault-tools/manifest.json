@@ -1,7 +1,7 @@
 {
   "id": "researchvault-tools",
   "name": "ResearchVault Tools",
-  "version": "0.8.3",
+  "version": "0.9.8",
   "minAppVersion": "1.5.0",
   "description": "Notion 風の「/」メニューと、右側に浮かぶ目次（MDNote と同じ機能）。外部への通信はしません。",
   "author": "MDNote",

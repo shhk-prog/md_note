@@ -21,3 +21,8 @@ conversations*.json
 .env
 *.pem
 id_*
+# Notion の書き出し・取り込んだノート・調べたときのメモ
+ExportBlock-*
+Export-*
+/90_NotionImport/
+notion-check*.txt
