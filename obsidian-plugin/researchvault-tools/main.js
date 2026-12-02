@@ -13,7 +13,7 @@
 const obsidian = require('obsidian');
 const { Plugin, EditorSuggest, Modal, FuzzySuggestModal, PluginSettingTab, Setting, Notice, MarkdownView, normalizePath, Platform } = obsidian;
 
-const DEFAULTS = { slashMenu: true, toc: true, tocMinHeadings: 2, tocHideOnMobile: false, mdlogPath: '', pythonPath: 'python3', recordFolder: '10_Research/Records', pullCommandPath: '', convertObsidianUrls: true, pasteChecklist: true, pasteLatex: true, pasteDetails: true, folderNotes: true, selectionToolbar: true, selectionToolbarMobile: false, columnsReading: true };
+const DEFAULTS = { slashMenu: true, toc: true, tocMinHeadings: 2, tocHideOnMobile: false, mdlogPath: '', pythonPath: 'python3', recordFolder: '10_Research/Records', pullCommandPath: '', convertObsidianUrls: true, pasteChecklist: true, pasteLatex: true, pasteDetails: true, folderNotes: true, selectionToolbar: true, selectionToolbarMobile: false, columnsReading: true, tableWidths: {} };
 
 // ------------------------------------------------------------
 // 小物
@@ -2523,6 +2523,237 @@ function yamlFrontmatter(obj) {
   return out.length > 3 ? out.join('\n') : '';
 }
 
+// ------------------------------------------------------------
+// 表の列の幅（Notion のように）
+//   ・列の境目をドラッグ → 幅を変える
+//   ・列の境目をダブルクリック → 中身に合わせた幅にする
+//   幅はノートの本文には書かず、プラグインの設定（data.json）に「ノート × 表の見出し」で覚える
+// ------------------------------------------------------------
+const TW_EDGE = 6; // 境目とみなす幅（px）
+const TW_MIN = 40;
+const TW_FIT_MAX = 560;
+
+function tableSignature(cells) {
+  return cells.map((c) => String(c || '').replace(/\s+/g, ' ').trim()).join('␟');
+}
+
+// widths を表に当てる（列ごとの px。null の列は自動）
+function applyTableWidths(table, widths) {
+  const rows = Array.from(table.rows || []);
+  if (!rows.length) return;
+  const n = rows[0].cells.length;
+  const ws = Array.from({ length: n }, (_, i) => (widths && widths[i] ? Math.max(TW_MIN, Math.round(widths[i])) : null));
+  const any = ws.some(Boolean);
+  table.classList.toggle('rvt-tw', any);
+  if (!any) {
+    table.style.removeProperty('width');
+    table.style.removeProperty('table-layout');
+    for (const r of rows) for (const c of Array.from(r.cells)) for (const k of ['width', 'min-width', 'max-width']) c.style.removeProperty(k);
+    return;
+  }
+  // 決まっていない列は今の幅のまま固定する（固定レイアウトで全部の列の幅が要るため）
+  const first = Array.from(rows[0].cells);
+  const fixed = ws.map((w, i) => w || Math.max(TW_MIN, Math.round(first[i] ? first[i].getBoundingClientRect().width : 120)));
+  table.style.tableLayout = 'fixed';
+  table.style.width = fixed.reduce((a, b) => a + b, 0) + 'px';
+  for (const r of rows) {
+    Array.from(r.cells).forEach((c, i) => {
+      const w = fixed[i];
+      if (!w) return;
+      c.style.width = c.style.minWidth = c.style.maxWidth = w + 'px';
+    });
+  }
+}
+
+const TableWidthMixin = {
+  setupTableWidths() {
+    if (!this.settings.tableWidths || typeof this.settings.tableWidths !== 'object') this.settings.tableWidths = {};
+    else this.settings.tableWidths = JSON.parse(JSON.stringify(this.settings.tableWidths));
+    const doc = document;
+    if (!doc || !doc.addEventListener) return;
+    this._tw = { drag: null };
+    this.registerDomEvent(doc, 'mousemove', (e) => this.twMove(e), true);
+    this.registerDomEvent(doc, 'mousedown', (e) => this.twDown(e), true);
+    this.registerDomEvent(doc, 'dblclick', (e) => this.twDouble(e), true);
+    this.registerDomEvent(doc, 'mouseup', (e) => this.twUp(e), true);
+    // 表が描き直されたら（編集・スクロール・ページを開く）幅を当て直す
+    if (typeof MutationObserver !== 'undefined' && doc.body) {
+      const mo = new MutationObserver(() => this.twSchedule());
+      mo.observe(doc.body, { childList: true, subtree: true });
+      this.register(() => mo.disconnect());
+    }
+    this.registerEvent(this.app.workspace.on('layout-change', () => this.twSchedule()));
+    this.registerEvent(this.app.workspace.on('file-open', () => this.twSchedule()));
+    // ノートの名前を変えたら覚えた幅もついていく
+    this.registerEvent(
+      this.app.vault.on('rename', (f, old) => {
+        const t = this.settings.tableWidths;
+        if (t[old]) {
+          t[f.path] = t[old];
+          delete t[old];
+          this.saveSettings();
+        }
+      })
+    );
+    this.registerEvent(
+      this.app.vault.on('delete', (f) => {
+        if (this.settings.tableWidths[f.path]) {
+          delete this.settings.tableWidths[f.path];
+          this.saveSettings();
+        }
+      })
+    );
+    this.addCommand({ id: 'table-widths-reset', name: 'このノートの表の列の幅を元に戻す', callback: () => this.twResetNote() });
+  },
+
+  twSchedule() {
+    if (this._twQueued) return;
+    this._twQueued = true;
+    const run = () => {
+      this._twQueued = false;
+      if (this._tw && this._tw.drag) return;
+      this.twApplyAll();
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  },
+
+  twTables() {
+    return Array.from(document.querySelectorAll('.workspace-leaf-content table, .markdown-preview-view table, .markdown-rendered table')).filter((t) => t.rows && t.rows.length && !t.closest('.rvt-cal'));
+  },
+
+  twFileOf(table) {
+    const leaves = this.app.workspace.getLeavesOfType ? this.app.workspace.getLeavesOfType('markdown') : [];
+    for (const l of leaves) if (l.view && l.view.containerEl && l.view.containerEl.contains(table) && l.view.file) return l.view.file.path;
+    const f = this.app.workspace.getActiveFile && this.app.workspace.getActiveFile();
+    return f ? f.path : '';
+  },
+
+  twSig(table) {
+    const r = table.rows[0];
+    return tableSignature(Array.from(r.cells).map((c) => c.innerText || c.textContent || ''));
+  },
+
+  twApplyAll() {
+    for (const t of this.twTables()) {
+      const path = this.twFileOf(t);
+      const ws = (this.settings.tableWidths[path] || {})[this.twSig(t)] || null;
+      const key = ws ? ws.join(',') : '';
+      if ((t.dataset.rvtTw || '') === key && (!key || t.style.tableLayout === 'fixed')) continue;
+      t.dataset.rvtTw = key;
+      applyTableWidths(t, ws);
+    }
+  },
+
+  // 列の境目の上にいるか：[表, 列番号] を返す
+  twEdgeAt(e) {
+    const cell = e.target && e.target.closest ? e.target.closest('th, td') : null;
+    if (!cell) return null;
+    const table = cell.closest('table');
+    if (!table || !this.twTables().includes(table)) return null;
+    const rect = cell.getBoundingClientRect();
+    if (e.clientX >= rect.right - TW_EDGE && e.clientX <= rect.right + 2) return { table, col: cell.cellIndex };
+    if (e.clientX <= rect.left + TW_EDGE && cell.cellIndex > 0) return { table, col: cell.cellIndex - 1 };
+    return null;
+  },
+
+  twMove(e) {
+    const d = this._tw.drag;
+    if (d) {
+      const w = Math.max(TW_MIN, d.start + (e.clientX - d.x));
+      d.widths[d.col] = w;
+      applyTableWidths(d.table, d.widths);
+      e.preventDefault();
+      return;
+    }
+    const hit = this.twEdgeAt(e);
+    const prev = this._tw.hover;
+    if (prev && (!hit || prev !== hit.table)) prev.classList.remove('rvt-tw-hover');
+    if (hit) hit.table.classList.add('rvt-tw-hover');
+    this._tw.hover = hit ? hit.table : null;
+  },
+
+  twCurrentWidths(table) {
+    return Array.from(table.rows[0].cells).map((c) => Math.round(c.getBoundingClientRect().width));
+  },
+
+  twDown(e) {
+    if (e.button !== 0) return;
+    const hit = this.twEdgeAt(e);
+    if (!hit) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const widths = this.twCurrentWidths(hit.table);
+    this._tw.drag = { table: hit.table, col: hit.col, x: e.clientX, start: widths[hit.col], widths };
+    document.body.classList.add('rvt-tw-dragging');
+  },
+
+  twUp() {
+    const d = this._tw.drag;
+    if (!d) return;
+    this._tw.drag = null;
+    document.body.classList.remove('rvt-tw-dragging');
+    this.twSave(d.table, d.widths);
+  },
+
+  twDouble(e) {
+    const hit = this.twEdgeAt(e);
+    if (!hit) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const widths = this.twCurrentWidths(hit.table);
+    widths[hit.col] = this.twFit(hit.table, hit.col);
+    applyTableWidths(hit.table, widths);
+    this.twSave(hit.table, widths);
+  },
+
+  // 列の中身が折り返さずに収まる幅（長すぎるときは上限まで）
+  twFit(table, col) {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;width:auto;';
+    document.body.appendChild(probe);
+    let w = TW_MIN;
+    for (const r of Array.from(table.rows)) {
+      const c = r.cells[col];
+      if (!c) continue;
+      const cs = getComputedStyle(c);
+      probe.style.font = cs.font;
+      probe.style.letterSpacing = cs.letterSpacing;
+      probe.innerHTML = '';
+      const src = c.querySelector('.table-cell-wrapper') || c;
+      for (const n of Array.from(src.childNodes)) probe.appendChild(n.cloneNode(true));
+      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth || 0) + parseFloat(cs.borderRightWidth || 0);
+      w = Math.max(w, Math.ceil(probe.getBoundingClientRect().width + pad + 2));
+    }
+    probe.remove();
+    return Math.min(w, TW_FIT_MAX);
+  },
+
+  twSave(table, widths) {
+    const path = this.twFileOf(table);
+    if (!path) return;
+    const sig = this.twSig(table);
+    const t = this.settings.tableWidths;
+    t[path] = t[path] || {};
+    t[path][sig] = widths.map((w) => Math.round(w));
+    table.dataset.rvtTw = t[path][sig].join(',');
+    this.saveSettings();
+    this.twSchedule(); // 同じノートを開いている別の画面にも
+  },
+
+  async twResetNote() {
+    const f = this.app.workspace.getActiveFile && this.app.workspace.getActiveFile();
+    if (!f) return new Notice('ノートを開いてから実行してください');
+    delete this.settings.tableWidths[f.path];
+    await this.saveSettings();
+    for (const t of this.twTables()) if (this.twFileOf(t) === f.path) {
+      t.dataset.rvtTw = '';
+      applyTableWidths(t, null);
+    }
+    new Notice('このノートの表の幅を元に戻しました');
+  },
+};
+
 const UrlMixin = {
   vaultName() {
     return this.app.vault.getName ? this.app.vault.getName() : '';
@@ -3214,6 +3445,8 @@ class ResearchVaultTools extends Plugin {
     this.setupFolderNotes();
     // カレンダー表示と「新規」ボタン
     this.setupCalendars();
+    // 表の列の幅（ドラッグ・ダブルクリック）
+    this.setupTableWidths();
     // 段組みのページは読みモードで開く（編集モードでは、カーソルのある段組み全体が記号のままの表示になるため）
     this.registerEvent(this.app.workspace.on('file-open', (f) => this.openColumnsInReading(f)));
     this.addCommand({ id: 'notion-import-html', name: 'Notion の HTML 書き出し（zip）から取り込む（足りないページ・プロパティ・色）', callback: () => this.pickNotionZip() });
@@ -3350,7 +3583,7 @@ class ResearchVaultTools extends Plugin {
   }
 }
 
-Object.assign(ResearchVaultTools.prototype, ResearchMixin, UrlMixin, FolderNoteMixin, CalendarMixin, NotionHtmlMixin);
+Object.assign(ResearchVaultTools.prototype, ResearchMixin, UrlMixin, FolderNoteMixin, CalendarMixin, NotionHtmlMixin, TableWidthMixin);
 
 class SettingsTab extends PluginSettingTab {
   constructor(app, plugin) {
@@ -3462,4 +3695,4 @@ class SettingsTab extends PluginSettingTab {
 
 module.exports = ResearchVaultTools;
 // テスト用
-module.exports._test = { buildItems, filterItems, insertBlock, insertInline, viewNamesOf, insideFence, SlashSuggest, FloatingToc, linkNames, PROJECT_TEMPLATE, RECORD_TEMPLATE, convertObsidianUrls, convertLatex, convertDetails, notionCleanup, addRecentView, baseLabel, fixInlineMarks, folderNotePath, isFolderNote, folderNoteCss, cssString, parseBlockArgs, dateKeyOf, monthCells, detectDateProp, baseLinkFilter, fillName, addCalendarsAndButtonsText, hasColumnsLayout, parseHtml, readNotionPage, applyNotionColors, readZip, notionDate, notionSplitName, yamlFrontmatter, checkItemsOf, checklistFromPlain, checklistFromMarkdown, toggleMark, setColor, clearMarks, applyInline, turnLines, segmentsOf, SelectionToolbar };
+module.exports._test = { buildItems, filterItems, insertBlock, insertInline, viewNamesOf, insideFence, SlashSuggest, FloatingToc, linkNames, PROJECT_TEMPLATE, RECORD_TEMPLATE, convertObsidianUrls, convertLatex, convertDetails, notionCleanup, addRecentView, baseLabel, fixInlineMarks, folderNotePath, isFolderNote, folderNoteCss, cssString, parseBlockArgs, dateKeyOf, monthCells, detectDateProp, baseLinkFilter, fillName, addCalendarsAndButtonsText, hasColumnsLayout, tableSignature, applyTableWidths, parseHtml, readNotionPage, applyNotionColors, readZip, notionDate, notionSplitName, yamlFrontmatter, checkItemsOf, checklistFromPlain, checklistFromMarkdown, toggleMark, setColor, clearMarks, applyInline, turnLines, segmentsOf, SelectionToolbar };

@@ -991,6 +991,28 @@ const app = {
     assert.equal(set, null);
   }
 
+  // ---- 表の列の幅 ----
+  {
+    const T11 = Plugin._test;
+    assert.equal(T11.tableSignature([' 名前 ', 'メ\nアド']), '名前\u241fメ アド');
+    const mkCell = (w, i) => ({ cellIndex: i, style: { removeProperty(k) { delete this[k.replace(/-(\w)/g, (a, b) => b.toUpperCase())]; } }, getBoundingClientRect: () => ({ width: w }) });
+    const mkRow = (ws) => ({ cells: ws.map(mkCell) });
+    const cls = new Set();
+    const table = { rows: [mkRow([100, 300]), mkRow([100, 300])], style: { removeProperty(k) { delete this[k.replace(/-(\w)/g, (a, b) => b.toUpperCase())]; } }, classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) } };
+    T11.applyTableWidths(table, [80, null]);
+    assert.equal(table.style.tableLayout, 'fixed');
+    assert.equal(table.style.width, '380px');
+    assert.equal(table.rows[1].cells[0].style.maxWidth, '80px');
+    assert.equal(table.rows[0].cells[1].style.width, '300px');
+    assert.ok(cls.has('rvt-tw'));
+    T11.applyTableWidths(table, [10, 200]); // 狭すぎる幅は最小幅に
+    assert.equal(table.rows[0].cells[0].style.width, '40px');
+    T11.applyTableWidths(table, null); // 元に戻す
+    assert.equal(table.style.tableLayout, undefined);
+    assert.equal(table.rows[0].cells[0].style.width, undefined);
+    assert.ok(!cls.has('rvt-tw'));
+  }
+
   console.log('OK: Obsidian プラグイン（模擬環境）');
 })().catch((e) => {
   console.error(e);

@@ -1,7 +1,7 @@
 {
   "name": "mdnote",
   "productName": "MDNote",
-  "version": "0.9.8",
+  "version": "0.9.9",
   "description": "Obsidian 互換の保管庫を Notion 風に扱える Markdown ノートアプリ（データベース表示・自動保存・リンク）",
   "main": "main.js",
   "private": true,
